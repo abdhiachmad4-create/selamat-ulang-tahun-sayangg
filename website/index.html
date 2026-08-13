@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Selamat Ulang Tahun 🎉</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.6.0/confetti.browser.min.js"></script>
+<style>
+
+  /* ====================================================================
+     BAGIAN YANG BOLEH DIUBAH ADA DI FILE JAVASCRIPT DI BAWAH (cari CONFIG)
+     Bagian CSS ini mengatur tampilan, tidak perlu diubah jika sudah cocok.
+     ==================================================================== */
+
+  :root{
+    --bg-deep:#3d0f2b;
+    --bg-mid:#7a1953;
+    --bg-warm:#c2185b;
+    --pink:#ff4fa3;
+    --orange:#ff8c42;
+    --yellow:#ffd23f;
+    --teal:#4ecdc4;
+    --cream:#fff6ec;
+    --display: 'Baloo 2', system-ui, sans-serif;
+    --body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --hand: 'Caveat', cursive;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    font-family:var(--body);
+    background:var(--bg-deep);
+    color:var(--cream);
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+
+  /* ---------- LAYAR SAMPUL ---------- */
+
+  #cover{
+    position:fixed;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    z-index:50;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255,79,163,0.25), transparent 45%),
+      radial-gradient(circle at 80% 75%, rgba(78,205,196,0.2), transparent 45%),
+      linear-gradient(160deg, var(--bg-deep), var(--bg-mid) 60%, var(--bg-warm));
+    transition:opacity .8s ease, visibility .8s ease;
+    padding:24px;
+  }
+
+  #cover.hide{opacity:0; visibility:hidden; pointer-events:none;}
+
+  .cover-balloon{
+    position:absolute;
+    bottom:-120px;
+    border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    opacity:0.85;
+    animation:floatUp linear infinite;
+  }
+  .cover-balloon::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:100%;
+    width:1px;
+    height:40px;
+    background:rgba(255,246,236,0.35);
+    transform:translateX(-50%);
+  }
+
+  @keyframes floatUp{
+    0%{transform:translateY(0) translateX(0) rotate(0deg);}
+    50%{transform:translateY(-55vh) translateX(20px) rotate(4deg);}
+    100%{transform:translateY(-115vh) translateX(-10px) rotate(-4deg);}
+  }
+
+  .cover-inner{position:relative; z-index:2;}
+
+  .eyebrow{
+    font-family:var(--hand);
+    font-size:clamp(20px,4vw,28px);
+    color:var(--yellow);
+    letter-spacing:1px;
+  }
+
+  #cover h1{
+    font-family:var(--display);
+    font-weight:800;
+    font-size:clamp(34px,7vw,64px);
+    line-height:1.05;
+    margin:10px 0 18px;
+    background:linear-gradient(90deg,var(--pink),var(--orange),var(--yellow));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+
+  #openBtn{
+    font-family:var(--display);
+    font-weight:700;
+    font-size:clamp(16px,3vw,20px);
+    color:var(--bg-deep);
+    background:var(--cream);
+    border:none;
+    padding:16px 34px;
+    border-radius:100px;
+    cursor:pointer;
+    box-shadow:0 10px 30px rgba(255,79,163,0.35);
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  #openBtn:hover{transform:translateY(-3px) scale(1.03); box-shadow:0 14px 34px rgba(255,140,66,0.45);}
+  #openBtn:active{transform:translateY(0) scale(0.98);}
+
+  .cover-hint{
+    margin-top:16px;
+    font-size:14px;
+    color:rgba(255,246,236,0.6);
+  }
+
+  /* ---------- KONTEN UTAMA ---------- */
+
+  #main{
+    max-width:900px;
+    margin:0 auto;
+    padding:70px 20px 40px;
+  }
+
+  section{margin-bottom:90px;}
+
+  .hero{text-align:center; padding-top:20px;}
+
+  .hero .eyebrow{display:block; margin-bottom:6px;}
+
+  #greeting{
+    font-family:var(--display);
+    font-weight:800;
+    font-size:clamp(32px,6vw,58px);
+    line-height:1.15;
+    min-height:1.3em;
+    background:linear-gradient(90deg,var(--pink),var(--orange),var(--yellow),var(--teal));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+
+  .cursor{
+    display:inline-block;
+    width:3px;
+    background:var(--yellow);
+    margin-left:4px;
+    animation:blink 1s step-start infinite;
+  }
+  @keyframes blink{50%{opacity:0;}}
+
+  h2.section-title{
+    font-family:var(--display);
+    font-weight:700;
+    font-size:clamp(22px,4vw,30px);
+    text-align:center;
+    margin-bottom:36px;
+    color:var(--cream);
+  }
+
+  h2.section-title span{color:var(--pink);}
+
+  /* ---------- GALERI FOTO (POLAROID) ---------- */
+
+  .polaroids{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:28px;
+    padding:10px;
+  }
+
+  .polaroid{
+    background:var(--cream);
+    padding:14px 14px 40px;
+    width:190px;
+    border-radius:4px;
+    box-shadow:0 12px 24px rgba(0,0,0,0.35);
+    transform:rotate(var(--rot,0deg));
+    transition:transform .3s ease, box-shadow .3s ease;
+    position:relative;
+  }
+  .polaroid:hover{transform:rotate(0deg) translateY(-6px) scale(1.04); box-shadow:0 18px 30px rgba(0,0,0,0.4); z-index:5;}
+
+  .polaroid .frame{
+    width:100%;
+    aspect-ratio:1/1;
+    border-radius:2px;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,var(--pink),var(--orange));
+  }
+  .polaroid .frame img{width:100%; height:100%; object-fit:cover; display:block;}
+  .polaroid .frame .placeholder-icon{font-size:40px;}
+
+  .polaroid .caption{
+    font-family:var(--hand);
+    font-size:20px;
+    color:#333;
+    text-align:center;
+    margin-top:10px;
+  }
+
+  .tape{
+    position:absolute;
+    top:-10px;
+    left:50%;
+    transform:translateX(-50%) rotate(-3deg);
+    width:60px;
+    height:22px;
+    background:rgba(255,210,63,0.7);
+    box-shadow:0 2px 4px rgba(0,0,0,0.2);
+  }
+
+  /* ---------- PESAN ---------- */
+
+  .message{
+    max-width:640px;
+    margin:0 auto;
+    background:rgba(255,246,236,0.06);
+    border:1px solid rgba(255,246,236,0.15);
+    border-radius:20px;
+    padding:36px 30px;
+    text-align:center;
+  }
+
+  #typewriter{
+    font-size:clamp(17px,2.4vw,20px);
+    line-height:1.8;
+    color:var(--cream);
+    min-height:5.5em;
+  }
+
+  /* ---------- DINDING BALON ---------- */
+
+  .balloons-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(90px,1fr));
+    gap:22px;
+    max-width:640px;
+    margin:0 auto;
+  }
+
+  .balloon-slot{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    cursor:pointer;
+    user-select:none;
+  }
+
+  .balloon{
+    width:70px;
+    height:86px;
+    border-radius:50% 50% 50% 50% / 58% 58% 42% 42%;
+    position:relative;
+    box-shadow:inset -8px -8px 16px rgba(0,0,0,0.15), inset 8px 8px 16px rgba(255,255,255,0.25);
+    animation:bob 3.2s ease-in-out infinite;
+    transition:transform .2s ease;
+  }
+  .balloon-slot:hover .balloon{transform:scale(1.08);}
+  .balloon::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:100%;
+    width:1px;
+    height:26px;
+    background:rgba(255,246,236,0.4);
+    transform:translateX(-50%);
+  }
+
+  @keyframes bob{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-8px);}
+  }
+
+  .balloon-slot.popped .balloon{
+    animation:none;
+    transform:scale(0);
+    opacity:0;
+  }
+
+  .note-card{
+    display:none;
+    margin-top:8px;
+    background:var(--cream);
+    color:#333;
+    font-family:var(--hand);
+    font-size:17px;
+    line-height:1.35;
+    text-align:center;
+    padding:10px 12px;
+    border-radius:10px;
+    max-width:150px;
+    box-shadow:0 8px 18px rgba(0,0,0,0.3);
+  }
+  .balloon-slot.popped .note-card{display:block; animation:popIn .35s ease;}
+
+  @keyframes popIn{
+    0%{transform:scale(0.4); opacity:0;}
+    100%{transform:scale(1); opacity:1;}
+  }
+
+  /* ---------- FOOTER ---------- */
+
+  footer{
+    text-align:center;
+    padding:30px 0 60px;
+    color:rgba(255,246,236,0.55);
+    font-size:14px;
+  }
+  footer .made{font-family:var(--hand); font-size:19px; color:var(--pink);}
+
+  /* ---------- TOMBOL MUSIK ---------- */
+
+  #musicToggle{
+    position:fixed;
+    bottom:22px;
+    right:22px;
+    width:54px;
+    height:54px;
+    border-radius:50%;
+    border:none;
+    background:linear-gradient(135deg,var(--pink),var(--orange));
+    color:var(--cream);
+    font-size:22px;
+    cursor:pointer;
+    box-shadow:0 10px 24px rgba(255,79,163,0.4);
+    z-index:40;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:transform .25s ease;
+  }
+  #musicToggle:hover{transform:scale(1.08);}
+  #musicToggle.playing{animation:spin 4s linear infinite;}
+  @keyframes spin{from{transform:rotate(0deg);} to{transform:rotate(360deg);}}
+
+  /* ---------- AKSESIBILITAS ---------- */
+
+  @media (prefers-reduced-motion: reduce){
+    .cover-balloon, .balloon, #musicToggle.playing{animation:none !important;}
+    html{scroll-behavior:auto;}
+  }
+
+  button:focus-visible, .balloon-slot:focus-visible{
+    outline:3px solid var(--teal);
+    outline-offset:3px;
+  }
+
+  @media (max-width:480px){
+    .polaroid{width:150px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="cover">
+  <div class="cover-inner">
+    <span class="eyebrow">Ada kejutan untukmu</span>
+    <h1>Selamat<br>Ulang Tahun!</h1>
+    <button id="openBtn">Buka Kejutannya 🎁</button>
+    <p class="cover-hint">Ketuk tombolnya, ya</p>
+  </div>
+</div>
+
+<div id="main" hidden>
+
+  <section class="hero">
+    <span class="eyebrow" id="heroEyebrow">Untuk seseorang yang spesial</span>
+    <h1 id="greeting"></h1>
+  </section>
+
+  <section class="gallery">
+    <h2 class="section-title">Kenangan <span>Kita</span></h2>
+    <div class="polaroids" id="polaroids"></div>
+  </section>
+
+  <section class="message">
+    <p id="typewriter"></p>
+  </section>
+
+  <section class="balloon-wall">
+    <h2 class="section-title">Sentuh Balonnya <span>🎈</span></h2>
+    <div class="balloons-grid" id="balloonsGrid"></div>
+  </section>
+
+  <footer>
+    <p class="made">dibuat dengan sepenuh hati</p>
+    <p id="footerNote"></p>
+  </footer>
+
+</div>
+
+<button id="musicToggle" aria-label="Putar musik" title="Putar musik">🎵</button>
+<audio id="bgMusic" loop preload="none">
+  <source src="musik.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* =========================================================================
+   PENGATURAN UTAMA — INI SATU-SATUNYA BAGIAN YANG PERLU KAMU UBAH
+   Ganti teks di dalam tanda kutip " " sesuai keinginanmu.
+   Jangan hapus tanda kutip atau koma, cukup ganti isinya saja.
+   ========================================================================= */
+
+const CONFIG = {
+
+  // Nama panggilan, muncul di atas ucapan besar
+  namaPanggilan: "Untuk Epaa Cantik nan Lucu Kesayangan Abdi",
+
+  // Ucapan besar di bagian atas
+  ucapanBesar: "Slamatt Ulangg Tahunn Cintaakuu Duniaakuuu 💗🎉",
+
+  // Pesan panjang yang akan muncul dengan efek mengetik
+  pesan: "Hii cantiknya Abdi 💗 Hari ini, di ulang tahun pertamamu sama aku, maaf yaa aku bisa ada di dekatmu. Sebagai pacarmu yang ganteng ini, aku juga sedih banget nggak bisa menemani pacarku yang cantik di hari spesialnya 🥹 As far as I know, kamu adalah orang paling kuat dan paling sabar yang pernah aku kenal (kecuali kalau lagi marah-marah ke aku, itu dikecualikan 😅). Kamu selalu bisa diandalkan, baik oleh teman maupun keluarga, dan aku harap kamu terus begitu tanpa terkecuali. Semoga kamu selalu diberi tenaga dan kekuatan untuk menghadapi apa pun yang ada di depan, diberi kesehatan, dan semoga hubungan kita terus terjalin ✨ Ohh iya sayang, anggap saja kamu terlahir kembali ke dunia, dan kita akan merayakannya lagi tanggal 22 Agustus 2026, malam Minggu, kita rayakan bareng-bareng. Insya Allah aku ke Tenggarong 🎉💗 — Pacarmu tersayang, Abdi",
+
+  // Daftar foto. Taruh file fotonya (jpg atau png) di folder yang sama dengan index.html,
+  // beri nama persis seperti di bawah ini: foto1.jpg, foto2.jpg, foto3.jpg, foto4.jpg
+  foto: [
+    { url: "foto1.jpg", caption: "cantikku" },
+    { url: "foto2.jpg", caption: "kesayanganku" },
+    { url: "foto3.jpg", caption: "duniakuu" },
+    { url: "foto4.jpg", caption: "sayang epa selalu" }
+  ],
+
+  // Alasan-alasan sayang, satu untuk tiap balon. Boleh tambah atau kurangi jumlahnya.
+  alasanSayang: [
+    "aku selalu adict sama senyumanmu, slalu buat tenang 🥰",
+    "kamu pendengar favoritku 😊",
+    "u are my fav person 💖",
+    "tawamu itu suara favoritku 🎶",
+    "kamu bikin aku jadi versi terbaikku 🌟",
+    "walaupun sering kerung tapi saya suka 😅",
+    "disamping kamu orang yang kuat kamu juga orang yang sangat lembut, kali 🥹",
+    "aku selalu pengen pulang ke kamu 🏠💗"
+  ],
+
+  // Nama file musik. Taruh file musik (format mp3) di folder yang sama dengan file HTML ini,
+  // lalu beri nama file itu persis seperti di bawah ini.
+  namaFileMusik: "musik.mp3"
+};
+
+/* =========================================================================
+   BAGIAN DI BAWAH INI TIDAK PERLU DIUBAH
+   ========================================================================= */
+
+document.getElementById('bgMusic').querySelector('source').src = CONFIG.namaFileMusik;
+
+// isi galeri foto
+const polaroidsEl = document.getElementById('polaroids');
+const icons = ['💛','🧡','💗','💚','💙'];
+CONFIG.foto.forEach((item, i) => {
+  const rot = (i % 2 === 0 ? -1 : 1) * (4 + Math.random()*5);
+  const div = document.createElement('div');
+  div.className = 'polaroid';
+  div.style.setProperty('--rot', rot + 'deg');
+  div.innerHTML = `
+    <div class="tape"></div>
+    <div class="frame">
+      ${item.url ? `<img src="${item.url}" alt="${item.caption}">` : `<span class="placeholder-icon">${icons[i % icons.length]}</span>`}
+    </div>
+    <div class="caption">${item.caption}</div>
+  `;
+  polaroidsEl.appendChild(div);
+});
+
+// isi dinding balon
+const balloonColors = ['var(--pink)','var(--orange)','var(--yellow)','var(--teal)'];
+const grid = document.getElementById('balloonsGrid');
+CONFIG.alasanSayang.forEach((teks, i) => {
+  const slot = document.createElement('div');
+  slot.className = 'balloon-slot';
+  slot.tabIndex = 0;
+  slot.innerHTML = `
+    <div class="balloon" style="background:${balloonColors[i % balloonColors.length]}; animation-delay:${(i*0.3)}s;"></div>
+    <div class="note-card">${teks}</div>
+  `;
+  const pop = (e) => {
+    if(slot.classList.contains('popped')) return;
+    slot.classList.add('popped');
+    const rect = slot.getBoundingClientRect();
+    if(window.confetti){
+      confetti({
+        particleCount: 30,
+        spread: 55,
+        startVelocity: 25,
+        origin: {
+          x: (rect.left + rect.width/2) / window.innerWidth,
+          y: (rect.top + rect.height/2) / window.innerHeight
+        },
+        colors: ['#ff4fa3','#ff8c42','#ffd23f','#4ecdc4']
+      });
+    }
+  };
+  slot.addEventListener('click', pop);
+  slot.addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pop(); } });
+  grid.appendChild(slot);
+});
+
+// teks ucapan & footer
+document.getElementById('heroEyebrow').textContent = CONFIG.namaPanggilan;
+document.getElementById('footerNote').textContent = 'Pacarmu tersayang, Abdi 💗';
+
+// efek mengetik
+function typeInto(el, text, speed, cursor){
+  return new Promise(resolve => {
+    let i = 0;
+    el.textContent = '';
+    if(cursor){
+      const c = document.createElement('span');
+      c.className = 'cursor';
+      c.textContent = '\u00A0';
+    }
+    const interval = setInterval(() => {
+      el.textContent = text.slice(0, i+1);
+      i++;
+      if(i >= text.length){
+        clearInterval(interval);
+        resolve();
+      }
+    }, speed);
+  });
+}
+
+// buka kejutan
+const cover = document.getElementById('cover');
+const main = document.getElementById('main');
+const openBtn = document.getElementById('openBtn');
+
+openBtn.addEventListener('click', async () => {
+  cover.classList.add('hide');
+  main.hidden = false;
+  document.body.style.overflow = 'auto';
+
+  if(window.confetti){
+    confetti({ particleCount: 140, spread: 100, origin: { y: 0.4 }, colors: ['#ff4fa3','#ff8c42','#ffd23f','#4ecdc4'] });
+    setTimeout(() => confetti({ particleCount: 80, spread: 120, origin: { y: 0.3 }, colors: ['#ff4fa3','#ff8c42','#ffd23f','#4ecdc4'] }), 300);
+  }
+
+  await typeInto(document.getElementById('greeting'), CONFIG.ucapanBesar, 45);
+  await typeInto(document.getElementById('typewriter'), CONFIG.pesan, 28);
+});
+
+document.body.style.overflow = 'hidden';
+
+// balon-balon di layar sampul
+const coverEl = document.getElementById('cover');
+for(let i = 0; i < 10; i++){
+  const b = document.createElement('div');
+  b.className = 'cover-balloon';
+  const size = 40 + Math.random()*35;
+  b.style.width = size + 'px';
+  b.style.height = (size*1.2) + 'px';
+  b.style.left = (Math.random()*100) + '%';
+  b.style.background = balloonColors[i % balloonColors.length].replace('var(', '').replace(')', '');
+  b.style.background = `linear-gradient(135deg, ${['#ff4fa3','#ff8c42','#ffd23f','#4ecdc4'][i%4]}, ${['#ff8c42','#ffd23f','#4ecdc4','#ff4fa3'][i%4]})`;
+  b.style.animationDuration = (7 + Math.random()*6) + 's';
+  b.style.animationDelay = (Math.random()*6) + 's';
+  coverEl.insertBefore(b, coverEl.firstChild);
+}
+
+// tombol musik
+const musicBtn = document.getElementById('musicToggle');
+const audio = document.getElementById('bgMusic');
+let isPlaying = false;
+musicBtn.addEventListener('click', () => {
+  if(!isPlaying){
+    audio.play().then(() => {
+      isPlaying = true;
+      musicBtn.classList.add('playing');
+      musicBtn.textContent = '⏸';
+    }).catch(() => {
+      musicBtn.textContent = '🎵';
+    });
+  } else {
+    audio.pause();
+    isPlaying = false;
+    musicBtn.classList.remove('playing');
+    musicBtn.textContent = '🎵';
+  }
+});
+</script>
+
+</body>
+</html>
